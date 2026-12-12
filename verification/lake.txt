@@ -1,0 +1,321 @@
+$ lake build Orbit
+Build completed successfully.
+exit 0
+$ lake env lean -DwarningAsError=true Audit.lean
+structure Orbit.Rule : Type
+number of parameters: 0
+fields:
+  Orbit.Rule.b : ℕ
+  Orbit.Rule.f : ℕ → ℕ
+  Orbit.Rule.base : 2 ≤ self.b
+  Orbit.Rule.zero : self.f 0 = 0
+  Orbit.Rule.one : self.f 1 = 1
+  Orbit.Rule.top : 0 < self.f (self.b - 1)
+constructor:
+  Orbit.Rule.mk (b : ℕ) (f : ℕ → ℕ) (base : 2 ≤ b) (zero : f 0 = 0) (one : f 1 = 1) (top : 0 < f (b - 1)) : Orbit.Rule
+def Orbit.Rule.F : Orbit.Rule → ℕ → ℕ → ℕ :=
+fun R c x => c + R.S x
+structure Orbit.Rule.Modulus (R : Orbit.Rule) (g : ℕ) : Prop
+number of parameters: 2
+fields:
+  Orbit.Rule.Modulus.pos : 0 < g
+  Orbit.Rule.Modulus.inv : ∀ (n : ℕ), R.S n ≡ n [MOD g]
+  Orbit.Rule.Modulus.greatest : ∀ (d : ℕ), (∀ (n : ℕ), R.S n ≡ n [MOD d]) → d ∣ g
+constructor:
+  Orbit.Rule.Modulus.mk {R : Orbit.Rule} {g : ℕ} (pos : 0 < g) (inv : ∀ (n : ℕ), R.S n ≡ n [MOD g])
+    (greatest : ∀ (d : ℕ), (∀ (n : ℕ), R.S n ≡ n [MOD d]) → d ∣ g) : R.Modulus g
+def Orbit.Rule.Routing : Orbit.Rule → ℕ → ℕ → Prop :=
+fun R g c =>
+  ∀ (L M k : ℕ) (t : ℕ → ℕ),
+    L + 2 ≤ k → (∀ r < g, c < t r ∧ t r ≡ r [MOD g]) → ∃ n, M < n ∧ ∀ i < L, (R.F c)^[k] (n + i) = t (i % g)
+def Orbit.square : (b : ℕ) → 2 < b → Orbit.Rule :=
+fun b hb =>
+  { b := b, f := fun d => d ^ 2, base := ⋯, zero := Orbit.square._proof_3, one := Orbit.square._proof_4, top := ⋯ }
+def Orbit.power : (b e : ℕ) → 2 ≤ b → 2 ≤ e → Orbit.Rule :=
+fun b e hb he => { b := b, f := fun d => d ^ e, base := hb, zero := ⋯, one := ⋯, top := ⋯ }
+Orbit.additive_tail (P : ℕ → Prop) (h0 : P 0) (ha : ∀ {x y : ℕ}, P x → P y → P (x + y)) (hp : ∃ x, 0 < x ∧ P x) :
+  ∃ g,
+    0 < g ∧
+      (∀ (x : ℕ), P x → g ∣ x) ∧ (∀ (d : ℕ), (∀ (x : ℕ), P x → d ∣ x) → d ∣ g) ∧ ∃ T, ∀ (x : ℕ), T ≤ x → g ∣ x → P x
+'Orbit.additive_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.S_zero (R : Orbit.Rule) : R.S 0 = 0
+'Orbit.Rule.S_zero' depends on axioms: [propext]
+Orbit.Rule.S_eq (R : Orbit.Rule) (n : ℕ) : R.S n = R.f (n % R.b) + R.S (n / R.b)
+'Orbit.Rule.S_eq' depends on axioms: [propext]
+Orbit.Rule.S_digit (R : Orbit.Rule) {d : ℕ} (hd : d < R.b) : R.S d = R.f d
+'Orbit.Rule.S_digit' depends on axioms: [propext]
+Orbit.Rule.S_one (R : Orbit.Rule) : R.S 1 = 1
+'Orbit.Rule.S_one' depends on axioms: [propext]
+Orbit.Rule.base_pos (R : Orbit.Rule) : 0 < R.b
+'Orbit.Rule.base_pos' does not depend on any axioms
+Orbit.Rule.split (R : Orbit.Rule) (x k : ℕ) {y : ℕ} (hy : y < R.b ^ k) : R.S (x * R.b ^ k + y) = R.S x + R.S y
+'Orbit.Rule.split' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.nines (R : Orbit.Rule) (k : ℕ) : R.S (R.b ^ k - 1) = R.f (R.b - 1) * k
+'Orbit.Rule.nines' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.onto (R : Orbit.Rule) (n : ℕ) : ∃ x, R.S x = n
+'Orbit.Rule.onto' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.large (R : Orbit.Rule) (n : ℕ) : n < R.b ^ n
+'Orbit.Rule.large' depends on axioms: [propext]
+Orbit.Rule.invariant (R : Orbit.Rule) {g : ℕ} (hb : R.b ≡ 1 [MOD g]) (hf : ∀ d < R.b, R.f d ≡ d [MOD g]) (n : ℕ) :
+  R.S n ≡ n [MOD g]
+'Orbit.Rule.invariant' depends on axioms: [propext]
+Orbit.Rule.S_pos (R : Orbit.Rule) (hf : ∀ (d : ℕ), 0 < d → d < R.b → 0 < R.f d) {n : ℕ} (hn : 0 < n) : 0 < R.S n
+'Orbit.Rule.S_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.iter_mod (R : Orbit.Rule) {g : ℕ} (hg : R.Modulus g) (c k n : ℕ) : (R.F c)^[k] n ≡ n + k * c [MOD g]
+'Orbit.Rule.iter_mod' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.shift (R : Orbit.Rule) (x i : ℕ) : R.S (x * R.b ^ i) = R.S x
+'Orbit.Rule.shift' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.invariant_iff (R : Orbit.Rule) (d : ℕ) :
+  (∀ (n : ℕ), R.S n ≡ n [MOD d]) ↔ R.b ≡ 1 [MOD d] ∧ ∀ a < R.b, R.f a ≡ a [MOD d]
+'Orbit.Rule.invariant_iff' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.top_dvd_of_inv (R : Orbit.Rule) {d : ℕ} (hd : ∀ (n : ℕ), R.S n ≡ n [MOD d]) : d ∣ R.f (R.b - 1)
+'Orbit.Rule.top_dvd_of_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.modulus_exists (R : Orbit.Rule) : ∃ g, R.Modulus g
+'Orbit.Rule.modulus_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.progression (R : Orbit.Rule) {g m : ℕ} (hg : R.Modulus g) (hm : 0 < m) (r : ℕ) :
+  ∃ T, ∀ (v : ℕ), T ≤ v → ((∀ (B : ℕ), ∃ n, B < n ∧ n ≡ r [MOD m] ∧ R.S n = v) ↔ v ≡ r [MOD g.gcd m])
+'Orbit.Rule.progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.high_copy (R : Orbit.Rule) {x : ℕ} (hx : 0 < x) (B : ℕ) : ∃ y, B < y ∧ R.S y = R.S x
+'Orbit.Rule.high_copy' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.ancestors (R : Orbit.Rule) {u c : ℕ} (hu : c < u) (k B : ℕ) : ∃ y, B < y ∧ (R.F c)^[k + 1] y = u
+'Orbit.Rule.ancestors' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.iterated_progression (R : Orbit.Rule) {g m c u k : ℕ} (hg : R.Modulus g) (hm : 0 < m) (hu : c < u)
+  (hk : 2 ≤ k) (r : ℕ) : (∀ (B : ℕ), ∃ n, B < n ∧ n ≡ r [MOD m] ∧ (R.F c)^[k] n = u) ↔ u ≡ r + k * c [MOD g.gcd m]
+'Orbit.Rule.iterated_progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.subtract_residue {g : ℕ} (hg : 0 < g) (x y : ℕ) : ∃ q, q + x ≡ y [MOD g]
+'Orbit.Rule.subtract_residue' depends on axioms: [propext]
+Orbit.Rule.finite_routing (R : Orbit.Rule) {c g : ℕ} (hg : R.Modulus g) (t : ℕ → ℕ)
+  (ht : ∀ r < g, c < t r ∧ t r ≡ r [MOD g]) (A : Finset ℕ) (o B k : ℕ) (hk : A.card + 1 ≤ k) :
+  ∃ n, B < n ∧ ∀ i ∈ A, (R.F c)^[k] (n + i) = t ((o + i) % g)
+'Orbit.Rule.finite_routing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.routing_progression (R : Orbit.Rule) {c g : ℕ} (hg : R.Modulus g) {m : ℕ} (hm : 0 < m) (t : ℕ → ℕ)
+  (ht : ∀ r < g, c < t r ∧ t r ≡ r [MOD g]) {A : Finset ℕ} (hA : A.Nonempty) (o r k : ℕ) (hk : A.card + 2 ≤ k) :
+  (∀ (B : ℕ), ∃ n, B < n ∧ n ≡ r [MOD m] ∧ ∀ i ∈ A, (R.F c)^[k] (n + i) = t ((o + i) % g)) ↔ o ≡ r + k * c [MOD g.gcd m]
+'Orbit.Rule.routing_progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.routing (R : Orbit.Rule) {g : ℕ} (hg : R.Modulus g) (c : ℕ) : R.Routing g c
+'Orbit.Rule.routing' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.basin_residue (R : Orbit.Rule) {g c : ℕ} (hg : R.Modulus g) {x u : ℕ} (hx : ∃ k, (R.F c)^[k] x = u) :
+  x ≡ u [MOD g.gcd c]
+'Orbit.Rule.basin_residue' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.no_adjacent (R : Orbit.Rule) {g c : ℕ} (hg : R.Modulus g) (h : ¬g.Coprime c) (n u : ℕ) :
+  ¬((∃ j, (R.F c)^[j] n = u) ∧ ∃ k, (R.F c)^[k] (n + 1) = u)
+'Orbit.Rule.no_adjacent' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.cycle_above (R : Orbit.Rule) {c : ℕ} (hf : ∀ (d : ℕ), 0 < d → d < R.b → 0 < R.f d) {u : ℕ} (hu : 0 < u)
+  (hc : ∃ p, 0 < p ∧ (R.F c)^[p] u = u) (k : ℕ) : c < (R.F c)^[k] u
+'Orbit.Rule.cycle_above' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.cycle_return (R : Orbit.Rule) {c u : ℕ} (hc : ∃ p, 0 < p ∧ (R.F c)^[p] u = u) (k : ℕ) :
+  ∃ j, (R.F c)^[j] ((R.F c)^[k] u) = u
+'Orbit.Rule.cycle_return' depends on axioms: [propext, Quot.sound]
+Orbit.Rule.phase_target (R : Orbit.Rule) {g c : ℕ} (hg : R.Modulus g) {u : ℕ} (hu : 0 < u)
+  (hc : ∃ p, 0 < p ∧ (R.F c)^[p] u = u) {r : ℕ} (hr : r ≡ u [MOD g.gcd c]) :
+  ∃ t, c < t ∧ t ≡ r [MOD g] ∧ ∃ j, (R.F c)^[j] t = u
+'Orbit.Rule.phase_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.basin_progression (R : Orbit.Rule) {g c : ℕ} (hg : R.Modulus g) {m : ℕ} (hm : 0 < m) {u : ℕ} (hu : 0 < u)
+  (hc : ∃ p, 0 < p ∧ (R.F c)^[p] u = u) (A : Finset ℕ) (r : ℕ) :
+  (∀ (B : ℕ), ∃ n, B < n ∧ n ≡ r [MOD m] ∧ ∀ i ∈ A, ∃ j, (R.F c)^[j] (n + i) = u) ↔
+    ∃ s, s ≡ r [MOD m] ∧ ∀ i ∈ A, s + i ≡ u [MOD g.gcd c]
+'Orbit.Rule.basin_progression' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.phase_pattern (R : Orbit.Rule) {g c : ℕ} (hg : R.Modulus g) {u : ℕ} (hu : 0 < u)
+  (hc : ∃ p, 0 < p ∧ (R.F c)^[p] u = u) (A : Finset ℕ) :
+  (∀ (M : ℕ), ∃ n, M < n ∧ ∀ i ∈ A, ∃ k, (R.F c)^[k] (n + i) = u) ↔ ∀ i ∈ A, ∀ j ∈ A, i ≡ j [MOD g.gcd c]
+'Orbit.Rule.phase_pattern' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.phase_criterion (R : Orbit.Rule) {g c : ℕ} (hg : R.Modulus g) {u : ℕ} (hu : 0 < u)
+  (hc : ∃ p, 0 < p ∧ (R.F c)^[p] u = u) :
+  (∀ (L M : ℕ), ∃ n, M < n ∧ ∀ i < L, ∃ k, (R.F c)^[k] (n + i) = u) ↔ g.Coprime c
+'Orbit.Rule.phase_criterion' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.square_pos (b : ℕ) (hb : 2 < b) (d : ℕ) : 0 < d → d < (Orbit.square b hb).b → 0 < (Orbit.square b hb).f d
+'Orbit.square_pos' depends on axioms: [propext, Quot.sound]
+Orbit.square_modulus (b : ℕ) (hb : 2 < b) (ho : b % 2 = 1) : (Orbit.square b hb).Modulus 2
+'Orbit.square_modulus' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.square_adjacent_ne (b : ℕ) (hb : 2 < b) (ho : b % 2 = 1) (c k n : ℕ) :
+  ((Orbit.square b hb).F c)^[k] n ≠ ((Orbit.square b hb).F c)^[k] (n + 1)
+'Orbit.square_adjacent_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.conjecture_3_3 (b c : ℕ) (hb : 2 < b) (hbo : b % 2 = 1) (hc : 0 < c) (hco : c % 2 = 1) (u : ℕ) (hu : 0 < u)
+  (hcycle : ∃ p, 0 < p ∧ ((Orbit.square b hb).F c)^[p] u = u) (L : ℕ) :
+  ∃ n, 0 < n ∧ ∀ i < L, ∃ j, ((Orbit.square b hb).F c)^[j] (n + i) = u
+'Orbit.conjecture_3_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.alternating_visits (b c : ℕ) (hb : 2 < b) (hbo : b % 2 = 1) (hco : c % 2 = 1) (u : ℕ) (hu : c < u) (A : Finset ℕ)
+  (hA : A.Nonempty) (m r B k : ℕ) (hm : 0 < m) (hk : A.card + 2 ≤ k) :
+  ∃ n,
+    B < n ∧
+      n ≡ r [MOD m] ∧
+        n ≡ r [MOD 2] ∧ ∀ i ∈ A, ∀ j ≤ 1, ((Orbit.square b hb).F c)^[k + j] (n + i) = u ↔ (r + i + k + j) % 2 = u % 2
+'Orbit.alternating_visits' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.Rule.periodic_exists (R : Orbit.Rule) (c : ℕ) (hf : ∀ (d : ℕ), 0 < d → d < R.b → 0 < R.f d) :
+  ∃ u, 0 < u ∧ ∃ p, 0 < p ∧ (R.F c)^[p] u = u
+'Orbit.Rule.periodic_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.power_pos (b e : ℕ) (hb : 2 ≤ b) (he : 2 ≤ e) (d : ℕ) :
+  0 < d → d < (Orbit.power b e hb he).b → 0 < (Orbit.power b e hb he).f d
+'Orbit.power_pos' depends on axioms: [propext, Quot.sound]
+Orbit.power_prime {b e g p : ℕ} {hb : 2 ≤ b} {he : 2 ≤ e} (hg : (Orbit.power b e hb he).Modulus g) (hp : Nat.Prime p) :
+  p ∣ g ↔ p ∣ b - 1 ∧ p - 1 ∣ e - 1
+'Orbit.power_prime' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.power_target (b e c : ℕ) (hb : 2 ≤ b) (he : 2 ≤ e) (u : ℕ) (hu : 0 < u)
+  (hc : ∃ j, 0 < j ∧ ((Orbit.power b e hb he).F c)^[j] u = u) :
+  (∀ (L M : ℕ), ∃ n, M < n ∧ ∀ i < L, ∃ k, ((Orbit.power b e hb he).F c)^[k] (n + i) = u) ↔
+    ¬∃ p, Nat.Prime p ∧ p ∣ b - 1 ∧ p ∣ c ∧ p - 1 ∣ e - 1
+'Orbit.power_target' depends on axioms: [propext, Classical.choice, Quot.sound]
+Orbit.power_classification (b e c : ℕ) (hb : 2 ≤ b) (he : 2 ≤ e) :
+  (∀ (u : ℕ),
+      0 < u →
+        (∃ j, 0 < j ∧ ((Orbit.power b e hb he).F c)^[j] u = u) →
+          ∀ (L : ℕ), ∃ n, 0 < n ∧ ∀ i < L, ∃ k, ((Orbit.power b e hb he).F c)^[k] (n + i) = u) ↔
+    ¬∃ p, Nat.Prime p ∧ p ∣ b - 1 ∧ p ∣ c ∧ p - 1 ∣ e - 1
+'Orbit.power_classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit 0
+$ lake env lean -DwarningAsError=true --run Replay.lean
+read Orbit.Basic  39 constants
+read Orbit.Defs  15 constants
+read Orbit.Tail  1 constants
+read Orbit.Spectrum  17 constants
+read Orbit.Preimage  10 constants
+read Orbit.Routing  34 constants
+read Orbit.Phase  13 constants
+read Orbit.Square  10 constants
+read Orbit.Happy  7 constants
+read Orbit.Periodic  4 constants
+read Orbit.Powers  17 constants
+read Orbit  0 constants
+kernel replay OK  167 constants
+Orbit.Rule.S_pos._proof_3  [propext, Quot.sound]
+Orbit.Rule.mk.injEq  [propext]
+Orbit.Rule.one  []
+Orbit.Rule.zero  []
+Orbit.Rule.onto  [propext, Quot.sound]
+Orbit.Rule.S_pos  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.nines._proof_4  [propext, Quot.sound]
+Orbit.Rule.large  [propext]
+Orbit.Rule.S._proof_2  [propext]
+Orbit.Rule.split._proof_3  [propext, Quot.sound]
+Orbit.Rule.S_one  [propext]
+Orbit.Rule.mk.sizeOf_spec  []
+Orbit.Rule.top  []
+Orbit.Rule.nines  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.S._proof_1  []
+Orbit.Rule.base_pos  []
+Orbit.Rule.S.eq_1  [propext]
+Orbit.Rule.S_eq  [propext]
+Orbit.Rule.S_digit  [propext]
+Orbit.Rule.nines._proof_3  [propext, Quot.sound]
+Orbit.Rule.invariant  [propext]
+Orbit.Rule.S_zero  [propext]
+Orbit.Rule.mk.inj  []
+Orbit.Rule.base  []
+Orbit.Rule.S.eq_def  [propext]
+Orbit.Rule.split  [propext, Quot.sound]
+Orbit.Rule.Modulus.pos  [propext]
+Orbit.Rule.Modulus.inv  [propext]
+Orbit.Rule.F.eq_1  [propext]
+Orbit.Rule.Modulus.greatest  [propext]
+Orbit.Rule.iter_mod  [propext, Quot.sound]
+Orbit.additive_tail  [propext, Classical.choice, Quot.sound]
+Orbit.Rule.progression._proof_1  [propext, Quot.sound]
+Orbit.Rule.progression._proof_4  [propext, Quot.sound]
+_private.Orbit.Spectrum.0.Orbit.Rule.repeat_power._proof_1  [propext, Quot.sound]
+_private.Orbit.Spectrum.0.Orbit.Rule.repeat_power  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.progression._proof_7  [propext, Quot.sound]
+Orbit.Rule.shift  [propext, Quot.sound]
+Orbit.Rule.invariant_iff  [propext, Quot.sound]
+Orbit.Rule.progression._proof_5  [propext, Quot.sound]
+Orbit.Rule.progression  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Spectrum.0.Orbit.Rule.pad  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Spectrum.0.Orbit.Rule.block_tail  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.modulus_exists  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.progression._proof_2  [propext, Quot.sound]
+Orbit.Rule.progression._proof_3  [propext, Quot.sound]
+Orbit.Rule.top_dvd_of_inv  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.progression._proof_6  [propext, Quot.sound]
+_private.Orbit.Preimage.0.Orbit.Rule.first_preimage._proof_2  [propext, Quot.sound]
+_private.Orbit.Preimage.0.Orbit.Rule.first_preimage  [propext, Quot.sound]
+Orbit.Rule.iterated_progression._proof_2  [propext, Quot.sound]
+Orbit.Rule.iterated_progression._proof_3  [propext, Quot.sound]
+_private.Orbit.Preimage.0.Orbit.Rule.first_preimage._proof_1  [propext, Quot.sound]
+Orbit.Rule.ancestors  [propext, Quot.sound]
+Orbit.Rule.iterated_progression._proof_1  [propext, Quot.sound]
+Orbit.Rule.iterated_progression._proof_4  [propext, Quot.sound]
+Orbit.Rule.iterated_progression  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.high_copy  [propext, Quot.sound]
+_private.Orbit.Routing.0.Orbit.Rule.free_length._proof_1  [propext, Quot.sound]
+Orbit.Rule.finite_routing._proof_4  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.finite_routing._proof_1  [propext, Quot.sound]
+_private.Orbit.Routing.0.Orbit.Rule.carry._proof_8  [propext, Quot.sound]
+Orbit.Rule.finite_routing  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.finite_routing._proof_5  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.routing._proof_2  [propext, Quot.sound]
+Orbit.Rule.finite_routing._proof_7  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Routing.0.Orbit.Rule.carry._proof_2  [propext, Quot.sound]
+_private.Orbit.Routing.0.Orbit.Rule.carry._proof_3  [propext, Quot.sound]
+Orbit.Rule.finite_routing._proof_8  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Routing.0.Orbit.Rule.carry._proof_4  [propext, Quot.sound]
+_private.Orbit.Routing.0.Orbit.Rule.carry  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Routing.0.Orbit.Rule.carry._proof_1  [propext, Quot.sound]
+_private.Orbit.Routing.0.Orbit.Rule.carry._proof_5  [propext, Quot.sound]
+Orbit.Rule.subtract_residue  [propext]
+Orbit.Rule.routing_progression._proof_1  [propext, Quot.sound]
+Orbit.Rule.routing_progression._proof_4  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.routing_progression  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Routing.0.Orbit.Rule.free_length  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Routing.0.Orbit.Rule.phase_of_hit  [propext, Quot.sound]
+_private.Orbit.Routing.0.Orbit.Rule.carry._proof_7  [propext, Quot.sound]
+Orbit.Rule.finite_routing._proof_2  [propext, Quot.sound]
+Orbit.Rule.finite_routing._proof_3  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Routing.0.Orbit.Rule.free_length._proof_2  [propext, Quot.sound]
+_private.Orbit.Routing.0.Orbit.Rule.free_length._proof_3  [propext, Quot.sound]
+Orbit.Rule.finite_routing._proof_6  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.routing_progression._proof_2  [propext, Quot.sound]
+Orbit.Rule.routing_progression._proof_3  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Routing.0.Orbit.Rule.afterCarry.eq_1  [propext]
+_private.Orbit.Routing.0.Orbit.Rule.carry._proof_6  [propext, Quot.sound]
+Orbit.Rule.routing._proof_1  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.routing  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.phase_target  [propext, Classical.choice, Quot.sound]
+Orbit.Rule.cycle_above._proof_1  [propext, Quot.sound]
+Orbit.Rule.basin_progression._proof_2  [propext, Classical.choice, Quot.sound]
+Orbit.Rule.basin_progression  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.cycle_return._proof_1  [propext, Quot.sound]
+Orbit.Rule.basin_residue  [propext, Quot.sound]
+Orbit.Rule.basin_progression._proof_1  [propext, Classical.choice, Quot.sound]
+Orbit.Rule.cycle_above  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.phase_pattern  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.no_adjacent  [propext, Quot.sound]
+Orbit.Rule.phase_criterion  [propext, Classical.choice, Quot.sound]
+Orbit.Rule.cycle_return  [propext, Quot.sound]
+Orbit.Rule.phase_criterion._proof_1  [propext, Quot.sound, Classical.choice]
+Orbit.square._proof_1  [propext, Quot.sound]
+Orbit.square._proof_4  [propext]
+Orbit.square_adjacent_ne  [propext, Quot.sound, Classical.choice]
+Orbit.square._proof_2  []
+Orbit.square._proof_3  [propext]
+Orbit.square_adjacent_ne._proof_6  [propext, Quot.sound]
+Orbit.square._proof_5  [propext, Quot.sound]
+Orbit.square_modulus  [propext, Quot.sound, Classical.choice]
+Orbit.square_pos  [propext, Quot.sound]
+Orbit.alternating_visits  [propext, Quot.sound, Classical.choice]
+Orbit.alternating_visits._proof_5  [propext, Quot.sound]
+Orbit.alternating_visits._proof_1  [propext, Quot.sound]
+Orbit.alternating_visits._proof_4  [propext, Quot.sound]
+Orbit.conjecture_3_3  [propext, Quot.sound, Classical.choice]
+Orbit.alternating_visits._proof_2  [propext, Quot.sound]
+Orbit.alternating_visits._proof_3  [propext, Quot.sound]
+Orbit.Rule.periodic_exists._proof_1  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.periodic_exists._proof_2  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.periodic_exists._proof_3  [propext, Quot.sound, Classical.choice]
+Orbit.Rule.periodic_exists  [propext, Quot.sound, Classical.choice]
+Orbit.power_prime._proof_5  [propext, Quot.sound]
+_private.Orbit.Powers.0.Orbit.prime_digits  [propext, Quot.sound, Classical.choice]
+_private.Orbit.Powers.0.Orbit.prime_digits._proof_6  [propext, Quot.sound, Classical.choice]
+Orbit.power_prime  [propext, Quot.sound, Classical.choice]
+Orbit.power_classification._proof_6  [propext, Quot.sound, Classical.choice]
+Orbit.power_prime._proof_6  [propext, Quot.sound]
+Orbit.power_target  [propext, Quot.sound, Classical.choice]
+Orbit.power_classification  [propext, Quot.sound, Classical.choice]
+Orbit.power._proof_1  [propext, Quot.sound]
+Orbit.power._proof_4  [propext, Quot.sound]
+_private.Orbit.Powers.0.Orbit.prime_digits._proof_5  [propext, Quot.sound, Classical.choice]
+Orbit.power_prime._proof_7  [propext, Quot.sound]
+Orbit.power_pos  [propext, Quot.sound]
+Orbit.power._proof_2  [propext, Quot.sound]
+Orbit.power._proof_3  [propext, Quot.sound]
+Orbit.power_classification._proof_5  [propext, Quot.sound, Classical.choice]
+axiom audit OK  167 constants, 140 theorem constants including generated ones
+exit 0
